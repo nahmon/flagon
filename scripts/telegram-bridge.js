@@ -5,9 +5,9 @@
  * Telegram 메시지를 받아 Claude Code CLI로 작업을 실행하고 결과를 반환합니다.
  *
  * 실행: node scripts/telegram-bridge.js
- * 환경변수 (선택):
- *   TELEGRAM_BOT_TOKEN  - 봇 토큰 (기본값: 워크플로에서 사용 중인 토큰)
- *   TELEGRAM_CHAT_ID    - 허용할 chat ID
+ * 환경변수 (필수):
+ *   TELEGRAM_BOT_TOKEN  - 봇 토큰 (GitHub Secrets 또는 쉘 환경변수로 주입)
+ *   TELEGRAM_CHAT_ID    - 허용할 chat ID (GitHub Secrets 또는 쉘 환경변수로 주입)
  *   GITHUB_TOKEN        - 이슈 생성 시 필요
  *   PROJECT_DIR         - 프로젝트 경로 (기본값: 이 파일의 상위 디렉토리)
  */
@@ -17,8 +17,12 @@ const { execSync, spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
-const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '8752731720:AAHtL3nXN05lzeEu92qn4-UDD6QdX9aAzj8';
-const ALLOWED_CHAT = process.env.TELEGRAM_CHAT_ID || '7169756842';
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+const ALLOWED_CHAT = process.env.TELEGRAM_CHAT_ID;
+if (!BOT_TOKEN || !ALLOWED_CHAT) {
+  console.error('TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID 환경변수가 설정되지 않았습니다.');
+  process.exit(1);
+}
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';
 const REPO = 'nahmon/flagon';
 const PROJECT_DIR = process.env.PROJECT_DIR || path.resolve(__dirname, '..');
